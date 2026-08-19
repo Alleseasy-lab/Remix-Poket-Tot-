@@ -1,0 +1,8 @@
+{
+  "name": "Baby Tamagotchi",
+  "description": "Experience your baby waking up, care for its needs, and visit the Euro shop for stylish clothes and hairdresser makeovers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
