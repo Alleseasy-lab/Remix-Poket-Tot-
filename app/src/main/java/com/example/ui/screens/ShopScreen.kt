@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.PaymentMethod
@@ -49,11 +50,13 @@ fun ShopScreen(viewModel: BabyViewModel, onBack: () -> Unit) {
         ShopCategory.SCHOOL_ITEM to "Kita & Schule 🎒",
         ShopCategory.OUTFIT to "Kleidung 👕",
         ShopCategory.HAT to "Mützen 👑",
+        ShopCategory.HAIR_STYLE to "Frisuren 💇",
+        ShopCategory.HAIR_COLOR to "Haarfarbe 🎨",
         ShopCategory.EURO_TOPUP to "Euro Guthaben 💶"
     )
 
     val baseItems = if (selectedCategory == null) {
-        ShopCatalog.items.filter { it.category != ShopCategory.HAIR_STYLE && it.category != ShopCategory.HAIR_COLOR }
+        ShopCatalog.items
     } else {
         ShopCatalog.items.filter { it.category == selectedCategory }
     }
@@ -169,6 +172,8 @@ fun ShopScreen(viewModel: BabyViewModel, onBack: () -> Unit) {
                             ShopCategory.OUTFIT -> state.unlockedOutfits.contains(item.id)
                             ShopCategory.HAT -> state.unlockedHats.contains(item.id)
                             ShopCategory.GLASSES -> state.unlockedGlasses.contains(item.id)
+                            ShopCategory.HAIR_STYLE -> state.unlockedHairStyles.contains(item.id)
+                            ShopCategory.HAIR_COLOR -> state.unlockedHairColors.contains(item.id)
                             ShopCategory.ROOM_FURNITURE -> state.unlockedFurniture.contains(item.id)
                             else -> false
                         }
@@ -177,6 +182,8 @@ fun ShopScreen(viewModel: BabyViewModel, onBack: () -> Unit) {
                             ShopCategory.OUTFIT -> state.equippedOutfit == item.id
                             ShopCategory.HAT -> state.equippedHat == item.id
                             ShopCategory.GLASSES -> state.equippedGlasses == item.id
+                            ShopCategory.HAIR_STYLE -> state.hairStyle == item.id
+                            ShopCategory.HAIR_COLOR -> state.hairColor == item.id
                             ShopCategory.ROOM_FURNITURE -> state.equippedBed == item.id || state.equippedCarpet == item.id || state.equippedWardrobe == item.id || state.equippedToyBox == item.id || state.equippedDesk == item.id
                             else -> false
                         }

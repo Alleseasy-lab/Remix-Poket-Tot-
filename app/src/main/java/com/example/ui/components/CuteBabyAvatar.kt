@@ -229,22 +229,39 @@ fun CuteBabyAvatar(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    val imageRequest = remember(avatarUrl) {
-                        ImageRequest.Builder(context)
-                            .data(avatarUrl)
-                            .crossfade(true)
-                            .build()
+                    val isDefaultLuis = state.equippedOutfit == "default" && 
+                                        state.equippedHat == "none" && 
+                                        state.equippedGlasses == "none" &&
+                                        state.hairStyle == "normal" &&
+                                        state.hairColor == "brown"
+
+                    if (isDefaultLuis) {
+                        Image(
+                            painter = painterResource(id = R.drawable.img_baby_avatar),
+                            contentDescription = "Default Luis",
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        val imageRequest = remember(avatarUrl) {
+                            ImageRequest.Builder(context)
+                                .data(avatarUrl)
+                                .crossfade(true)
+                                .build()
+                        }
+                        AsyncImage(
+                            model = imageRequest,
+                            placeholder = painterResource(id = R.drawable.img_baby_avatar),
+                            error = painterResource(id = R.drawable.img_baby_avatar),
+                            contentDescription = "Dynamic Baby Avatar",
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
                     }
-                    AsyncImage(
-                        model = imageRequest,
-                        placeholder = painterResource(id = R.drawable.img_baby_avatar),
-                        error = painterResource(id = R.drawable.img_baby_avatar),
-                        contentDescription = "Dynamic Baby Avatar",
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(CircleShape),
-                        contentScale = ContentScale.Crop
-                    )
 
                     // Transformation Sparkle Overlay during changes
                     if (flashGlowAnim.value > 0.05f) {
