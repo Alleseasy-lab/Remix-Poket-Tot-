@@ -52,13 +52,22 @@ class MainActivity : ComponentActivity() {
                                 onNavigateToSchool = { navController.navigate("kindergarten_school") },
                                 onNavigateToZoo = { navController.navigate("zoo") },
                                 onNavigateToCity = { navController.navigate("city_shopping") },
-                                onNavigateToLifeEvents = { navController.navigate("life_events") }
+                                onNavigateToLifeEvents = { navController.navigate("life_events") },
+                                onNavigateToPaymentHub = { navController.navigate("payment_hub") }
                             )
                         }
                         composable("shop") {
-                            ShopScreen(viewModel = viewModel) {
-                                navController.popBackStack()
-                            }
+                            ShopScreen(
+                                viewModel = viewModel,
+                                onNavigateToPaymentHub = { navController.navigate("payment_hub") },
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+                        composable("payment_hub") {
+                            PaymentHubScreen(
+                                viewModel = viewModel,
+                                onBack = { navController.popBackStack() }
+                            )
                         }
                         composable("hairdresser") {
                             HairdresserScreen(viewModel = viewModel) {

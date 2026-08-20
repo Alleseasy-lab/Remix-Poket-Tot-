@@ -276,67 +276,16 @@ fun CityShoppingScreen(
             iconResName = item.emoji,
             description = item.subtitle
         )
-        AlertDialog(
-            onDismissRequest = { selectedItemForCheckout = null },
-            title = {
-                Text(text = "City Shopping Checkout 🛍️", fontWeight = FontWeight.Bold)
-            },
-            icon = { Text(text = item.emoji, fontSize = 36.sp) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        viewModel.processPayment(dummyShopItem, selectedPaymentMethod)
-                        selectedItemForCheckout = null
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = when (selectedPaymentMethod) {
-                            PaymentMethod.PAYPAL -> Color(0xFF003087)
-                            PaymentMethod.MOLLIE -> Color(0xFF0052FF)
-                            PaymentMethod.EURO_CREDIT -> Color(0xFFE91E63)
-                        }
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Jetzt zahlen (${String.format("%.2f", item.price)} €)", fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { selectedItemForCheckout = null }) {
-                    Text("Abbrechen")
-                }
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(text = "Artikel: ${item.title}", fontWeight = FontWeight.Bold)
-                    Text(text = item.subtitle, style = MaterialTheme.typography.bodySmall)
-
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text("Wähle dein Zahlungs-Gateway:", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-
-                    // Euro Wallet
-                    PaymentGatewayOption(
-                        method = PaymentMethod.EURO_CREDIT,
-                        selected = selectedPaymentMethod == PaymentMethod.EURO_CREDIT,
-                        subtitle = "Verfügbares Startguthaben: ${String.format("%.2f", state.euroBalance)} €",
-                        onSelect = { selectedPaymentMethod = PaymentMethod.EURO_CREDIT }
-                    )
-
-                    // PayPal
-                    PaymentGatewayOption(
-                        method = PaymentMethod.PAYPAL,
-                        selected = selectedPaymentMethod == PaymentMethod.PAYPAL,
-                        subtitle = "PayPal One-Touch & Käuferschutz",
-                        onSelect = { selectedPaymentMethod = PaymentMethod.PAYPAL }
-                    )
-
-                    // Mollie
-                    PaymentGatewayOption(
-                        method = PaymentMethod.MOLLIE,
-                        selected = selectedPaymentMethod == PaymentMethod.MOLLIE,
-                        subtitle = "Kreditkarte, iDEAL, Klarna, EPS",
-                        onSelect = { selectedPaymentMethod = PaymentMethod.MOLLIE }
-                    )
-                }
+        com.example.ui.components.PaymentGatewayCheckoutDialog(
+            itemTitle = item.title,
+            itemDescription = item.subtitle,
+            priceEuro = item.price,
+            itemEmoji = item.emoji,
+            userBalance = state.euroBalance,
+            onDismiss = { selectedItemForCheckout = null },
+            onPaymentSuccess = { paymentMethod, detail ->
+                viewModel.processPayment(dummyShopItem, paymentMethod, detail)
+                selectedItemForCheckout = null
             }
         )
     }

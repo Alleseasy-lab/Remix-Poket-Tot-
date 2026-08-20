@@ -1,9 +1,26 @@
 package com.example.data
 
+import com.example.audio.BabySound
+
 enum class PaymentMethod(val displayName: String, val icon: String, val provider: String, val description: String) {
     EURO_CREDIT("Euro-Guthaben", "💶", "In-App Wallet", "Zahle direkt mit deinem Start- oder aufgeladenen Guthaben"),
-    PAYPAL("PayPal Gateway", "🅿️", "PayPal Inc.", "Sichere 1-Klick-Zahlung via PayPal / PayPal Checkout"),
-    MOLLIE("Mollie Gateway", "💳", "Mollie B.V.", "Zahlung via Kreditkarte, iDEAL, Klarna & Bancontact")
+    PAYPAL("PayPal Gateway", "🅿️", "PayPal Inc. / Europe S.à r.l.", "1-Klick Express, Käuferschutz & Später bezahlen"),
+    MOLLIE("Mollie Gateway", "💳", "Mollie B.V. Payments", "Kreditkarte, Klarna, iDEAL, Giropay & Bancontact")
+}
+
+enum class MollieSubMethod(val title: String, val icon: String, val subtitle: String, val brandColor: Long) {
+    CREDIT_CARD("Kreditkarte / Debitkarte", "💳", "Visa, Mastercard, American Express (3D-Secure)", 0xFF1E3A8A),
+    KLARNA("Klarna: Sofort & Rechnung", "🛍️", "In 30 Tagen zahlen oder flexible Raten", 0xFFFFB3C7),
+    IDEAL_GIROPAY("iDEAL / Giropay", "🏦", "Direkte Online-Überweisung deiner Hausbank", 0xFFCC0066),
+    BANCONTACT("Bancontact & Payconiq", "🇧🇪", "Belgiens führende Sofortzahlung", 0xFF004488),
+    SEPA("SEPA Lastschrift", "💶", "Sicherer Bankeinzug via IBAN", 0xFF059669),
+    APPLE_GOOGLE_PAY("Google Pay / Apple Pay", "📱", "Biometrische 1-Touch Zahlung via Mollie", 0xFF1F2937)
+}
+
+enum class PayPalOption(val title: String, val icon: String, val subtitle: String) {
+    EXPRESS("PayPal Express (1-Klick)", "⚡", "Schnellster Checkout mit Käuferschutz"),
+    PAY_LATER("Später Bezahlen (30 Tage)", "📅", "Jetzt kaufen, in 30 Tagen abbuchen lassen"),
+    BALANCE("PayPal Guthaben & Bankkonto", "🏦", "Zahlung vom verknüpften PayPal-Konto")
 }
 
 data class TransactionRecord(
@@ -12,12 +29,13 @@ data class TransactionRecord(
     val title: String,
     val amount: Double,
     val paymentMethod: PaymentMethod,
+    val subMethodDetail: String = "",
     val status: String = "Erfolgreich & Verifiziert",
     val referenceId: String
 )
 
 data class BabyState(
-    val name: String = "Lennard 👶",
+    val name: String = "Luis 👦",
     val hunger: Float = 80f, // 0 to 100
     val happiness: Float = 85f, // 0 to 100
     val energy: Float = 90f, // 0 to 100
@@ -52,7 +70,10 @@ data class BabyState(
     val equippedDesk: String = "none",
     
     val isWakingUp: Boolean = true,
-    val transactions: List<TransactionRecord> = emptyList()
+    val transactions: List<TransactionRecord> = emptyList(),
+    val isSoundMuted: Boolean = false,
+    val soundVolume: Float = 0.85f,
+    val lastTriggeredSound: BabySound? = null
 )
 
 data class ShopItem(

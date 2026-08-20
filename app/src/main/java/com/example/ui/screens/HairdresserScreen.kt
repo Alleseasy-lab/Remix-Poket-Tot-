@@ -23,6 +23,7 @@ import com.example.data.PaymentMethod
 import com.example.data.ShopCatalog
 import com.example.data.ShopCategory
 import com.example.data.ShopItem
+import com.example.ui.components.CuteBabyAvatar
 import com.example.ui.viewmodel.BabyViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,16 +82,16 @@ fun HairdresserScreen(viewModel: BabyViewModel, onBack: () -> Unit) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    modifier = Modifier.padding(20.dp),
+                    modifier = Modifier.padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
                         imageVector = Icons.Default.ContentCut,
                         contentDescription = "Frisör",
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(36.dp),
                         tint = MaterialTheme.colorScheme.onSecondaryContainer
                     )
-                    Spacer(modifier = Modifier.width(16.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
                             text = "Willkommen im Baby-Salon!",
@@ -100,12 +101,26 @@ fun HairdresserScreen(viewModel: BabyViewModel, onBack: () -> Unit) {
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Gib deinem Baby einen frischen Haarschnitt oder eine tolle neue Haarfarbe für ein paar Euro.",
+                            text = "Frische Haarschnitte & strahlende Farben für ${state.name}!",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
                         )
                     }
                 }
+            }
+
+            // Live Avatar Mirror Preview
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                CuteBabyAvatar(
+                    state = state,
+                    onAvatarClick = { viewModel.tapBabyAvatar() },
+                    onTickleClick = { viewModel.tickleBaby() }
+                )
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -149,119 +164,19 @@ fun HairdresserScreen(viewModel: BabyViewModel, onBack: () -> Unit) {
         }
     }
 
-    // Payment Gateway Checkout Dialog (PayPal, Mollie, Euro Credit)
+    // Interactive Payment Gateway Modal (PayPal, Mollie, Euro Credit)
     itemToCheckout?.let { item ->
-        androidx.compose.ui.window.Dialog(onDismissRequest = { itemToCheckout = null }) {
-            Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = Color(0xFF1E293B),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier
-                        .padding(20.dp)
-                        .fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(text = item.iconResName, fontSize = 32.sp)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Sicheres Bezahlen 🔒",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // Article Info Box
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFF0F172A),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(12.dp),
-                            horizontalAlignment = Alignment.Start
-                        ) {
-                            Text(text = item.name, fontWeight = FontWeight.Bold, color = Color.White, fontSize = 13.sp)
-                            Text(text = item.description, color = Color.Gray, fontSize = 11.sp)
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = "Betrag: ${String.format("%.2f", item.priceEuro)} €",
-                                color = Color(0xFFFDE047),
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 13.sp
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Text(
-                        text = "Wähle dein bevorzugtes Zahlungs-Gateway:",
-                        fontSize = 11.sp,
-                        color = Color.Gray,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Start
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    // Payment Methods Selection
-                    if (item.category != ShopCategory.EURO_TOPUP) {
-                        PaymentGatewayOption(
-                            method = PaymentMethod.EURO_CREDIT,
-                            selected = selectedPaymentMethod == PaymentMethod.EURO_CREDIT,
-                            subtitle = "In-App Wallet (Verfügbar: ${String.format("%.2f", state.euroBalance)} €)",
-                            onSelect = { selectedPaymentMethod = PaymentMethod.EURO_CREDIT }
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-
-                    PaymentGatewayOption(
-                        method = PaymentMethod.PAYPAL,
-                        selected = selectedPaymentMethod == PaymentMethod.PAYPAL,
-                        subtitle = "1-Klick PayPal Express & Käuferschutz",
-                        onSelect = { selectedPaymentMethod = PaymentMethod.PAYPAL }
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    PaymentGatewayOption(
-                        method = PaymentMethod.MOLLIE,
-                        selected = selectedPaymentMethod == PaymentMethod.MOLLIE,
-                        subtitle = "Kreditkarte, iDEAL, Klarna, Bancontact",
-                        onSelect = { selectedPaymentMethod = PaymentMethod.MOLLIE }
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Button(
-                        onClick = {
-                            viewModel.processPayment(item, selectedPaymentMethod)
-                            itemToCheckout = null
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF3B82F6)
-                        ),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                    ) {
-                        Text(
-                            text = "Jetzt zahlen (${String.format("%.2f", item.priceEuro)} €)",
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    TextButton(onClick = { itemToCheckout = null }) {
-                        Text("Abbrechen", color = Color.Gray, fontSize = 12.sp)
-                    }
-                }
+        com.example.ui.components.PaymentGatewayCheckoutDialog(
+            itemTitle = item.name,
+            itemDescription = item.description,
+            priceEuro = item.priceEuro,
+            itemEmoji = item.iconResName,
+            userBalance = state.euroBalance,
+            onDismiss = { itemToCheckout = null },
+            onPaymentSuccess = { paymentMethod, detail ->
+                viewModel.processPayment(item, paymentMethod, detail)
+                itemToCheckout = null
             }
-        }
+        )
     }
 }

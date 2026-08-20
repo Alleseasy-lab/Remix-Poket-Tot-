@@ -27,6 +27,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.audio.BabySound
+import com.example.ui.components.BabySoundStudioDialog
 import com.example.ui.components.CuteBabyAvatar
 import com.example.ui.viewmodel.BabyViewModel
 
@@ -40,7 +42,8 @@ fun MainCareScreen(
     onNavigateToSchool: () -> Unit,
     onNavigateToZoo: () -> Unit,
     onNavigateToCity: () -> Unit,
-    onNavigateToLifeEvents: () -> Unit
+    onNavigateToLifeEvents: () -> Unit,
+    onNavigateToPaymentHub: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
     val toastMessage by viewModel.toastMessage.collectAsState()
@@ -50,6 +53,7 @@ fun MainCareScreen(
     var showFeedDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var showTalkDialog by remember { mutableStateOf(false) }
+    var showSoundStudio by remember { mutableStateOf(false) }
     
     var renameInput by remember { mutableStateOf("") }
     var talkInput by remember { mutableStateOf("") }
@@ -76,22 +80,22 @@ fun MainCareScreen(
                             }
                             .padding(4.dp)
                     ) {
-                        Text(text = "👶 ${state.name}", fontWeight = FontWeight.Bold)
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(text = "👶 ${state.name}", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Spacer(modifier = Modifier.width(4.dp))
                         Icon(
                             Icons.Default.Edit,
                             contentDescription = "Name bearbeiten",
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(14.dp),
                             tint = MaterialTheme.colorScheme.primary
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
                         ) {
                             Text(
                                 text = "${state.ageMonths} Mon.",
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
@@ -100,22 +104,52 @@ fun MainCareScreen(
                     }
                 },
                 actions = {
+                    // Sound Studio & Mute button in TopBar
+                    IconButton(
+                        onClick = { viewModel.toggleMute() },
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (state.isSoundMuted) Icons.Default.VolumeOff else Icons.Default.VolumeUp,
+                            contentDescription = "Audio stummschalten",
+                            tint = if (state.isSoundMuted) Color(0xFFEF4444) else MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+
+                    IconButton(
+                        onClick = { showSoundStudio = true },
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.MusicNote,
+                            contentDescription = "Sound Studio",
+                            tint = Color(0xFFFFD54F),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.primaryContainer,
-                        modifier = Modifier.padding(end = 12.dp)
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .clickable { onNavigateToPaymentHub() }
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.Euro, contentDescription = "Guthaben", modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                            Spacer(modifier = Modifier.width(4.dp))
+                            Icon(Icons.Default.Euro, contentDescription = "Guthaben", modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
+                            Spacer(modifier = Modifier.width(2.dp))
                             Text(
                                 text = "${String.format("%.2f", state.euroBalance)} €",
                                 fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
+                            Spacer(modifier = Modifier.width(2.dp))
+                            Icon(Icons.Default.AddCircle, contentDescription = "Aufladen", modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.primary)
                         }
                     }
                 },
@@ -160,7 +194,11 @@ fun MainCareScreen(
                 }
 
                 // Baby Visual Avatar Center Stage
-                CuteBabyAvatar(state = state)
+                CuteBabyAvatar(
+                    state = state,
+                    onAvatarClick = { viewModel.tapBabyAvatar() },
+                    onTickleClick = { viewModel.tickleBaby() }
+                )
 
                 // Quick Talk / Message input button
                 Button(
@@ -272,6 +310,17 @@ fun MainCareScreen(
                         Icon(Icons.Default.CardGiftcard, contentDescription = "Feste", tint = Color.White, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Geburtstag, Kommunion & Feste 🎉🎂⛪", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+
+                    Button(
+                        onClick = onNavigateToPaymentHub,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0F766E)),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Icon(Icons.Default.Payment, contentDescription = "Zahlungssysteme", tint = Color(0xFFFFC439), modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Zahlungssysteme: PayPal 🅿️ & Mollie 💳 • Aufladen", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                     }
                 }
 
@@ -442,6 +491,14 @@ fun MainCareScreen(
                     }
                 }
             }
+        )
+    }
+
+    // Baby Sound Studio & Soundboard Modal Dialog
+    if (showSoundStudio) {
+        BabySoundStudioDialog(
+            viewModel = viewModel,
+            onDismiss = { showSoundStudio = false }
         )
     }
 }
