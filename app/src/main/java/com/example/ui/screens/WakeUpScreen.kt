@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.components.CuteBabyAvatar
+import com.example.ui.gateway.TritEinButton
 import com.example.ui.viewmodel.BabyViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -306,9 +307,10 @@ fun WakeUpScreen(viewModel: BabyViewModel, onWakeUpFinished: () -> Unit) {
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            Button(
+            TritEinButton(
+                modifier = Modifier.padding(bottom = 16.dp),
                 onClick = {
                     if (inputName.isNotBlank()) {
                         viewModel.setBabyName(inputName.trim())
@@ -316,23 +318,8 @@ fun WakeUpScreen(viewModel: BabyViewModel, onWakeUpFinished: () -> Unit) {
                     viewModel.setupMorningLook(selectedClothing, selectedHairStyle, selectedHairColor)
                     viewModel.finishWakeUp()
                     onWakeUpFinished()
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFF97316)
-                ),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
-            ) {
-                Text(
-                    text = "Aufstehen & Loslegen! 🚀",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-            }
+                }
+            )
         }
     }
 }

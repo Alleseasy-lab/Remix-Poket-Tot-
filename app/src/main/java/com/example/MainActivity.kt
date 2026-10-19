@@ -33,9 +33,17 @@ class MainActivity : ComponentActivity() {
                     val navController = rememberNavController()
                     val state by viewModel.uiState.collectAsState()
 
-                    val startDestination = if (state.isWakingUp) "wakeup" else "care"
+                    val startDestination = "start"
 
                     NavHost(navController = navController, startDestination = startDestination) {
+                        composable("start") {
+                            StartGatewayScreen(viewModel = viewModel) {
+                                val nextScreen = if (state.isWakingUp) "wakeup" else "care"
+                                navController.navigate(nextScreen) {
+                                    popUpTo("start") { inclusive = true }
+                                }
+                            }
+                        }
                         composable("wakeup") {
                             WakeUpScreen(viewModel = viewModel) {
                                 navController.navigate("care") {
